@@ -221,6 +221,30 @@
     .site-footer .credit-label { font-size: 12px; letter-spacing: .5px; opacity: .75; }
     .site-footer .credit-name { font-weight: 800; color: #fff; font-size: 16px; margin: 2px 0; }
 
+    /* ===== ปุ่มกลับขึ้นด้านบน ===== */
+    .to-top {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 900;
+      width: 60px; height: 60px; padding: 0;
+      border: none; border-radius: 18px;
+      background: #000;
+      display: grid; place-items: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0,0,0,.35);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translateY(16px) scale(.9);
+      transition: opacity .25s, transform .25s, visibility .25s;
+    }
+    .to-top.show { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+    .to-top:active { transform: scale(.92); }
+    .to-top:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+    .to-top svg { width: 36px; height: 36px; display: block; }
+    @media (hover: hover) and (pointer: fine) {
+      .to-top.show:hover { transform: translateY(-3px); background: #1f1f1f; }
+    }
+
     /* ===== MODAL ===== */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.6); z-index: 99999; justify-content: center; align-items: center; padding: 16px; }
     .modal-overlay.show { display: flex; animation: fadeIn .15s ease; }
@@ -342,6 +366,14 @@
     <div class="credit-name">กลุ่ม FourCycle</div>
     <div>โครงการวิชาวิทยาศาสตร์พลังสิบ โรงเรียนเทพศิรินทร์ สมุทรปราการ</div>
   </footer>
+
+  <!-- ปุ่มกลับขึ้นด้านบน -->
+  <button class="to-top" id="toTop" type="button" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน">
+    <svg viewBox="20 15 560 335" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round" aria-hidden="true">
+      <path d="M38 295 L293 32 L560 288 L516 326 L291 110 L92 332 Z"/>
+      <path d="M165 295 L268 175 L375 268 L340 303 L274 220 L195 318 Z"/>
+    </svg>
+  </button>
 
   <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
     <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -651,6 +683,22 @@
       if (btnElement) btnElement.classList.add('active');
       renderCards();
     }
+
+    // ปุ่มกลับขึ้นด้านบน: โผล่เมื่อเลื่อนลงเกิน 80% ของหน้าจอ
+    const toTopBtn = $('toTop');
+    let topTicking = false;
+    window.addEventListener('scroll', () => {
+      if (topTicking) return;
+      topTicking = true;
+      requestAnimationFrame(() => {
+        toTopBtn.classList.toggle('show', window.scrollY > window.innerHeight * 0.8);
+        topTicking = false;
+      });
+    }, { passive: true });
+    toTopBtn.addEventListener('click', () => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
 
     fetchSheetData();
   </script>
