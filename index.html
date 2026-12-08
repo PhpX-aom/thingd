@@ -400,7 +400,6 @@
 
   <script>
     const SHEET_ID = '16acyhxmrM-kBQonV11HHiIbZaJ9_oPf7xg0VqzeoV9Q';
-    const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1`;
 
     // ตั้งเป็น false ก่อนนำขึ้นเว็บจริง เพื่อไม่ให้แสดงข้อมูลสาธิตเมื่อโหลดชีตไม่ได้
     const ALLOW_DEMO_FALLBACK = true;
@@ -527,33 +526,43 @@
       watchSentinel();
     }
 
-    function parseRows(rows) {
-      const out = [];
-      rows.forEach(row => {
-        const c = row.c;
-        if (!c) return;
-        const add = (n, type, typeName) => {
-          if (c[n] && c[n].v) out.push({
-            name: c[n].v,
-            time: c[n + 1] ? c[n + 1].v : '-',
-            detail: c[n + 2] ? c[n + 2].v : '-',
-            type, typeName
-          });
-        };
-        add(0,  'wet',     'ขยะเปียก');
-        add(4,  'recycle', 'ขยะรีไซเคิล');
-        add(8,  'general', 'ขยะทั่วไป');
-        add(12, 'hazard',  'ขยะอันตราย');
-      });
-      return out;
+    // ชื่อต้องตรงกับชื่อแท็บใน Google Sheets ทุกตัวอักษร
+    const SHEETS = [
+      { tab: 'ขยะเปียก',    type: 'wet' },
+      { tab: 'ขยะรีไซเคิล', type: 'recycle' },
+      { tab: 'ขยะทั่วไป',    type: 'general' },
+      { tab: 'ขยะอันตราย',  type: 'hazard' }
+    ];
+
+    // แต่ละแท็บ: A = ชื่อขยะ, B = ระยะเวลาย่อยสลาย, C = คุณลักษณะ
+    function parseRows(rows, sheet) {
+      const val = (c, n) => (c[n] && c[n].v !== null && c[n].v !== '') ? c[n].v : '-';
+      return rows
+        .filter(row => row.c && row.c[0] && row.c[0].v)
+        .map(row => ({
+          name: row.c[0].v,
+          time: val(row.c, 1),
+          detail: val(row.c, 2),
+          type: sheet.type,
+          typeName: sheet.tab
+        }));
     }
 
     function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h + ':' + s.length; }
 
+    async function fetchTab(sheet) {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(sheet.tab)}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('โหลดแท็บ ' + sheet.tab + ' ไม่ได้');
+      const text = await response.text();
+      const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+      if (json.status === 'error') throw new Error('แท็บ ' + sheet.tab + ' มีข้อผิดพลาด');
+      return json.table.rows;
+    }
+
     async function fetchSheetData() {
-      // แสดงข้อมูลที่เคยโหลดไว้ทันที (เปิดครั้งที่สองเป็นต้นไปจะไม่ต้องรอเครือข่าย) แล้วค่อยอัปเดตเบื้องหลัง
       const cachedRaw = lsGet(CACHE_KEY);
       let hasCache = false;
       if (cachedRaw) {
@@ -562,19 +571,25 @@
       if (!hasCache) $('loading').style.display = 'block';
 
       try {
-        const response = await fetch(SHEET_URL);
-        const text = await response.text();
-        const sig = hashStr(text);
-        if (hasCache && sig === lsGet(SIG_KEY)) return;   // ชีตไม่เปลี่ยน ข้ามการแปลงข้อมูลและวาดใหม่ทั้งหมด
-        const jsonData = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-        const data = parseRows(jsonData.table.rows);
+        // โหลดทั้ง 4 แท็บพร้อมกัน
+        const tables = await Promise.all(SHEETS.map(fetchTab));
+
+        // ถ้าชื่อแท็บผิด Google อาจส่งแท็บแรกมาแทน จึงตรวจว่ามีข้อมูลซ้ำกันไหม
+        const raw = tables.map(rows => JSON.stringify(rows));
+        if (new Set(raw).size !== raw.length) throw new Error('ข้อมูลแท็บซ้ำกัน ตรวจสอบชื่อแท็บ');
+
+        const sig = hashStr(raw.join('|'));
+        if (hasCache && sig === lsGet(SIG_KEY)) return;
+
+        const data = tables.flatMap((rows, i) => parseRows(rows, SHEETS[i]));
         if (data.length === 0) throw new Error('empty');
 
         lsSet(CACHE_KEY, JSON.stringify(data));
         lsSet(SIG_KEY, sig);
         setData(data);
       } catch (error) {
-        if (hasCache) return;                        // ใช้ข้อมูลที่เคยโหลดไว้ต่อ
+        console.warn(error);
+        if (hasCache) return;
         if (ALLOW_DEMO_FALLBACK) {
           $('demoBanner').style.display = 'block';
           setData(DEMO_DATA);
