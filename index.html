@@ -147,37 +147,9 @@
     .result-count { font-size: 15px; color: var(--muted); margin: 0; }
     .result-count b { color: var(--brand); font-size: 18px; font-weight: 800; }
 
-    .sort-group { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 4px; border-radius: 12px; background: #e8edf0; }
-    .sort-btn { border: none; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; padding: 7px 14px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+    .sort-group { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: #e8edf0; }
+    .sort-btn { border: none; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; padding: 7px 18px; border-radius: 9px; cursor: pointer; }
     .sort-btn.active { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm); }
-
-    /* ===== ตัวกรองช่วงเวลาย่อยสลาย (Min / Max) ===== */
-    .range-panel { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 4px 2px 6px; box-shadow: var(--shadow-sm); max-width: 880px; }
-    .range-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .range-title { font-size: 15px; font-weight: 800; color: var(--ink); }
-    .range-clear { display: none; border: none; background: #f1f5f9; color: var(--ink-2); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
-    .range-panel.on .range-clear { display: inline-block; }
-    .range-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
-    .range-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 210px; min-width: 0; }
-    .range-field > span { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .3px; }
-    .range-input { display: flex; gap: 6px; }
-    .range-input input, .range-input select {
-      font-size: 16px; font-weight: 700; color: var(--ink); background: #f8fafc;
-      border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none; min-width: 0;
-    }
-    .range-input input { flex: 1 1 auto; width: 100%; }
-    .range-input select { flex: 0 0 auto; cursor: pointer; }
-    .range-input input:focus, .range-input select:focus { border-color: var(--brand-2); background: #fff; }
-    .range-input input::placeholder { color: #94a3b8; font-weight: 400; }
-    .range-dash { font-size: 20px; font-weight: 800; color: var(--muted); padding-bottom: 8px; }
-    .range-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .range-presets button { border: 1.5px solid var(--line); background: #fff; color: var(--ink-2); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
-    .range-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
-    @media (hover: hover) and (pointer: fine) {
-      .range-presets button:hover { border-color: var(--brand-2); color: var(--brand); }
-      .range-clear:hover { background: #e2e8f0; }
-    }
-    @media (max-width: 560px) { .range-dash { display: none; } }
 
     /* ===== CARDS ===== */
     /* ขนาดการ์ดคงที่ เพิ่มจำนวนคอลัมน์ตามความกว้างหน้าจอ ไม่มีเพดาน */
@@ -369,46 +341,11 @@
       </button>
     </div>
 
-    <div class="range-panel" id="rangePanel">
-      <div class="range-head">
-        <span class="range-title">⏳ กรองตามระยะเวลาย่อยสลาย</span>
-        <button class="range-clear" type="button" onclick="clearRange()">ล้างตัวกรอง</button>
-      </div>
-      <div class="range-row">
-        <label class="range-field"><span>ต่ำสุด (Min)</span>
-          <div class="range-input">
-            <input type="number" id="rangeMin" min="0" step="any" inputmode="decimal" placeholder="ไม่จำกัด" oninput="onRangeInput()">
-            <select id="rangeMinUnit" onchange="onRangeInput()" aria-label="หน่วยของค่าต่ำสุด">
-              <option value="วัน">วัน</option><option value="สัปดาห์">สัปดาห์</option><option value="เดือน" selected>เดือน</option><option value="ปี">ปี</option>
-            </select>
-          </div>
-        </label>
-        <span class="range-dash">–</span>
-        <label class="range-field"><span>สูงสุด (Max)</span>
-          <div class="range-input">
-            <input type="number" id="rangeMax" min="0" step="any" inputmode="decimal" placeholder="ไม่จำกัด" oninput="onRangeInput()">
-            <select id="rangeMaxUnit" onchange="onRangeInput()" aria-label="หน่วยของค่าสูงสุด">
-              <option value="วัน">วัน</option><option value="สัปดาห์">สัปดาห์</option><option value="เดือน" selected>เดือน</option><option value="ปี">ปี</option>
-            </select>
-          </div>
-        </label>
-      </div>
-      <div class="range-presets">
-        <button type="button" data-min="" data-min-unit="เดือน" data-max="1" data-max-unit="เดือน" onclick="applyPreset(this)">ไม่เกิน 1 เดือน</button>
-        <button type="button" data-min="1" data-min-unit="เดือน" data-max="1" data-max-unit="ปี" onclick="applyPreset(this)">1 เดือน – 1 ปี</button>
-        <button type="button" data-min="1" data-min-unit="ปี" data-max="100" data-max-unit="ปี" onclick="applyPreset(this)">1 – 100 ปี</button>
-        <button type="button" data-min="100" data-min-unit="ปี" data-max="" data-max-unit="ปี" onclick="applyPreset(this)">เกิน 100 ปี</button>
-      </div>
-      <p class="range-note">แสดงรายการที่ระยะเวลาย่อยสลายทับซ้อนกับช่วงที่เลือก · เว้นว่าง = ไม่จำกัด · "ไม่ย่อยสลาย" จะแสดงเมื่อไม่ได้กำหนดค่าสูงสุด</p>
-    </div>
-
     <div class="list-toolbar">
       <div class="result-count" id="resultCount"></div>
       <div class="sort-group" role="group" aria-label="เรียงลำดับ">
-        <button class="sort-btn active" data-sort="asc" onclick="setSort('asc')" aria-pressed="true">ก → ฮ</button>
-        <button class="sort-btn" data-sort="desc" onclick="setSort('desc')" aria-pressed="false">ฮ → ก</button>
-        <button class="sort-btn" data-sort="fast" onclick="setSort('fast')" aria-pressed="false">⏳ เร็ว → ช้า</button>
-        <button class="sort-btn" data-sort="slow" onclick="setSort('slow')" aria-pressed="false">⏳ ช้า → เร็ว</button>
+        <button class="sort-btn active" id="sortAsc" onclick="setSort('asc')" aria-pressed="true">ก → ฮ</button>
+        <button class="sort-btn" id="sortDesc" onclick="setSort('desc')" aria-pressed="false">ฮ → ก</button>
       </div>
     </div>
 
@@ -538,43 +475,6 @@
     }
     const fmtInt = n => Number(n).toLocaleString('en-US');
 
-    /* แปลงข้อความระยะเวลาย่อยสลายเป็นช่วงจำนวนวัน {lo, hi}
-       - ช่วง ("1 - 3 เดือน", "6 เดือน - 2 ปี") → lo = ค่าต่ำสุด, hi = ค่าสูงสุด
-       - ค่าเดียว ("450 ปี") → lo = hi
-       - "ขึ้นไป" → hi = อนันต์   - "ไม่ย่อยสลาย" → lo = hi = อนันต์
-       - ไม่มีข้อมูล/อ่านไม่ได้ → null */
-    const UNIT_DAYS = { 'วัน': 1, 'สัปดาห์': 7, 'เดือน': 30, 'ปี': 365 };
-    function decompRange(t) {
-      if (!hasText(t)) return null;
-      const s = String(t).replace(/,/g, '');
-      if (s.includes('ไม่ย่อยสลาย')) return { lo: Infinity, hi: Infinity };
-      const m = [...s.matchAll(/(\d+(?:\.\d+)?)\s*(วัน|สัปดาห์|เดือน|ปี)?/g)];
-      if (!m.length) return null;
-      let unit = null;
-      const vals = [];
-      for (let k = m.length - 1; k >= 0; k--) {      // เลขที่ไม่มีหน่วยใช้หน่วยของเลขถัดไป เช่น "1 - 3 เดือน"
-        if (m[k][2]) unit = m[k][2];
-        if (UNIT_DAYS[unit]) vals.unshift(+m[k][1] * UNIT_DAYS[unit]);
-      }
-      if (!vals.length) return null;
-      const lo = Math.min(...vals);
-      const hi = s.includes('ขึ้นไป') ? Infinity : Math.max(...vals);
-      return { lo, hi };
-    }
-    /* ค่าตัวแทนสำหรับเรียงลำดับ: กึ่งกลางของช่วง ("ขึ้นไป" = ค่าต่ำสุด + 1 วัน) */
-    function sortKey(r) {
-      if (!r) return null;
-      if (r.hi === Infinity) return r.lo === Infinity ? Infinity : r.lo + 1;
-      return (r.lo + r.hi) / 2;
-    }
-    const cmpDecomp = dir => (a, b) => {
-      const x = a.d, y = b.d;
-      if (x === y) return a.i - b.i;                 // เท่ากัน เรียงตามชื่อ ก-ฮ
-      if (x === null) return 1;                      // ไม่มีข้อมูลอยู่ท้ายเสมอ
-      if (y === null) return -1;
-      return dir * (x < y ? -1 : 1);
-    };
-
     /* สร้าง HTML ของการ์ดครั้งเดียวต่อรายการ แล้วเก็บไว้ใช้ซ้ำทุกครั้งที่ค้นหา/กรอง */
     function cardHTML(item) {
       const s = TYPE_STYLE[item.type];
@@ -595,10 +495,6 @@
         // ค้นหาได้ทั้งแบบเลขเดิม (1500) และแบบมีจุลภาค (1,500)
         const raw = String(it.name) + '\n' + String(it.detail);
         it.s = (raw + '\n' + fmtNum(raw)).toLowerCase();
-        const r = decompRange(it.time);
-        it.lo = r ? r.lo : null;      // ช่วงจำนวนวัน ใช้กรอง Min/Max
-        it.hi = r ? r.hi : null;
-        it.d = sortKey(r);            // ค่าตัวแทนสำหรับเรียงตามระยะเวลาย่อยสลาย
         it.html = null;          // สร้าง HTML ของการ์ดตอนที่จะแสดงจริงเท่านั้น
       });
       updateCounts();
@@ -700,12 +596,8 @@
       $('searchWrap').classList.toggle('has-text', rawKeyword !== '');
 
       if (allWasteData.length === 0) return;
-      const rng = getRange();
-      $('rangePanel').classList.toggle('on', rng.lo !== null || rng.hi !== null);
-      matched = allWasteData.filter(it => (currentCategory === 'all' || it.type === currentCategory) && (kw === '' || it.s.includes(kw)) && rangeOK(it, rng));
+      matched = allWasteData.filter(it => (currentCategory === 'all' || it.type === currentCategory) && (kw === '' || it.s.includes(kw)));
       if (currentSort === 'desc') matched.reverse();
-      else if (currentSort === 'fast') matched.sort(cmpDecomp(1));
-      else if (currentSort === 'slow') matched.sort(cmpDecomp(-1));
       const shown = matched.length;
       shownCount = 0;
       listEl.innerHTML = '';
@@ -713,7 +605,7 @@
       else appendPage(PAGE_FIRST);
 
       const total = allWasteData.length;
-      const isFiltered = kw !== '' || currentCategory !== 'all' || rng.lo !== null || rng.hi !== null;
+      const isFiltered = kw !== '' || currentCategory !== 'all';
       $('resultCount').innerHTML = isFiltered
         ? `พบ <b>${fmtInt(shown)}</b> จากทั้งหมด <b>${fmtInt(total)}</b> รายการ`
         : `รายการขยะทั้งหมด <b>${fmtInt(total)}</b> รายการ`;
@@ -775,47 +667,12 @@
 
     function setSort(dir) {
       currentSort = dir;
-      document.querySelectorAll('.sort-btn').forEach(b => {
-        const on = b.dataset.sort === dir;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-pressed', on);
-      });
-      renderCards();
-    }
-
-    /* ===== ตัวกรอง Min / Max ระยะเวลาย่อยสลาย ===== */
-    function getRange() {
-      const read = (inputId, unitId) => {
-        const n = parseFloat($(inputId).value);
-        return (isNaN(n) || n < 0) ? null : n * UNIT_DAYS[$(unitId).value];
-      };
-      let lo = read('rangeMin', 'rangeMinUnit');
-      let hi = read('rangeMax', 'rangeMaxUnit');
-      if (lo !== null && hi !== null && lo > hi) [lo, hi] = [hi, lo];   // กรอกสลับกัน ให้สลับให้เอง
-      return { lo, hi };
-    }
-    // รายการผ่านเงื่อนไขเมื่อช่วงเวลาของมัน "ทับซ้อน" กับช่วงที่เลือก; รายการไม่มีข้อมูลจะถูกซ่อนเมื่อมีการกรอง
-    function rangeOK(it, r) {
-      if (r.lo === null && r.hi === null) return true;
-      if (it.lo === null) return false;
-      return it.hi >= (r.lo === null ? 0 : r.lo) && it.lo <= (r.hi === null ? Infinity : r.hi);
-    }
-    function onRangeInput() {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(renderCards, SEARCH_DELAY);
-    }
-    function applyPreset(btn) {
-      $('rangeMin').value = btn.dataset.min;
-      $('rangeMinUnit').value = btn.dataset.minUnit;
-      $('rangeMax').value = btn.dataset.max;
-      $('rangeMaxUnit').value = btn.dataset.maxUnit;
-      clearTimeout(searchTimer);
-      renderCards();
-    }
-    function clearRange() {
-      $('rangeMin').value = '';
-      $('rangeMax').value = '';
-      clearTimeout(searchTimer);
+      const asc = $('sortAsc');
+      const desc = $('sortDesc');
+      asc.classList.toggle('active', dir === 'asc');
+      desc.classList.toggle('active', dir === 'desc');
+      asc.setAttribute('aria-pressed', dir === 'asc');
+      desc.setAttribute('aria-pressed', dir === 'desc');
       renderCards();
     }
 
