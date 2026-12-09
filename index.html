@@ -759,42 +759,24 @@
 
     /* ===== แหล่งคำศัพท์: วัสดุ / ธาตุ ===== */
     const SRC_TABS = { mat: 'วัสดุ', el: 'ธาตุ' };
-    // คอลัมน์ในชีต (ระบบจับคู่จากหัวคอลัมน์แถวแรกก่อน ถ้าไม่พบจะใช้ลำดับ A, B, C... ตามค่าเริ่มต้นด้านล่าง)
-    //  วัสดุ: A = ชื่อย่อ, B = ชื่อภาษาไทย, C = รายละเอียด
-    //  ธาตุ : A = เลขอะตอม, B = ชื่อย่อธาตุ (สัญลักษณ์), C = ชื่อธาตุเต็ม, D = รายละเอียด, E = อันตราย
+    // คอลัมน์ในชีตจริง:
+    // วัสดุ: A = ชื่อวัสดุ, B = ชื่อเต็ม, C = คุณลักษณะ
+    // ธาตุ : A = ชื่อธาตุ (สัญลักษณ์), B = ลำดับที่, C = ประเภท, D = ชื่อไทย, E = แหล่งที่มา, F = อันตราย
     const SRC_COLS = {
       mat: {
-        abbr:   [/ย่อ|abbr/i, 0],
-        name:   [/^(?!.*ย่อ).*(ชื่อ|ไทย)/, 1],
-        detail: [/รายละเอียด|คุณลักษณะ|detail/i, 2]
+        abbr:   [/^ชื่อวัสดุ$|ย่อ|abbr/i, 0],
+        name:   [/ชื่อเต็ม|ชื่อไทย|^(?!.*ชื่อวัสดุ).*ชื่อ/i, 1],
+        detail: [/คุณลักษณะ|รายละเอียด|detail/i, 2]
       },
       el: {
-        num:    [/เลข|atomic|number/i, 0],
-        sym:    [/ย่อ|สัญ|symbol/i, 1],
-        name:   [/^(?!.*ย่อ).*ชื่อ/, 2],
-        detail: [/รายละเอียด|คุณลักษณะ|detail/i, 3],
-        hazard: [/อันตราย|hazard/i, 4]
+        sym:    [/^ชื่อธาตุ$|ย่อ|สัญ|symbol/i, 0],
+        num:    [/ลำดับ|เลข|atomic|number/i, 1],
+        cat:    [/ประเภท|category|group/i, 2],
+        name:   [/ชื่อไทย|ชื่อเต็ม|^(?!.*ชื่อธาตุ).*ชื่อ/i, 3],
+        source: [/แหล่งที่มา|source|origin/i, 4],
+        hazard: [/อันตราย|hazard/i, 5]
       }
     };
-    const srcCache = {};       // เก็บข้อมูลที่โหลดแล้วไว้ในหน่วยความจำ เปิดซ้ำไม่ต้องโหลดใหม่
-    let srcKind = 'mat';
-
-    function mapCols(cols, spec) {
-      const labels = (cols || []).map(c => ((c && c.label) || '').trim());
-      const out = {};
-      for (const k in spec) {
-        const i = labels.findIndex(l => l && spec[k][0].test(l));
-        out[k] = i >= 0 ? i : spec[k][1];
-      }
-      return out;
-    }
-
-    function cellText(c, n) {
-      const x = c && c[n];
-      if (!x) return '';
-      const v = (x.f !== null && x.f !== undefined) ? x.f : x.v;
-      return (v === null || v === undefined) ? '' : String(v).trim();
-    }
 
     function parseSrc(kind, table) {
       const m = mapCols(table.cols, SRC_COLS[kind]);
@@ -810,7 +792,16 @@
       return out;
     }
 
-    const richText = v => esc(fmtNum(v));
+    // จับคู่โทนสีตาม "ประเภท" ในชีตธาตุ (ปรับค่าสี hex ให้ตรงกับธีมเว็บได้เลย)
+    function elToneClass(catText = '') {
+      const t = catText.trim();
+      if (/โลหะหมู่หลัก/i.test(t)) return 'el-tone-main';
+      if (/อโลหะทั่วไป/i.test(t)) return 'el-tone-nonmetal';
+      if (/แฮโลเจน/i.test(t)) return 'el-tone-halogen';
+      if (/โลหะแทรนซิชัน/i.test(t)) return 'el-tone-transition';
+      if (/กึ่งโลหะ/i.test(t)) return 'el-tone-metalloid';
+      return 'el-tone-default';
+    }
 
     function matHTML(m) {
       return `<div class="mat-card">` +
@@ -821,10 +812,13 @@
     }
 
     function elHTML(e) {
-      return `<div class="el-card">` +
-        `<div class="el-square"><span class="el-num">${esc(e.num)}</span><span class="el-sym">${esc(e.sym || '-')}</span></div>` +
+      const tone = elToneClass(e.cat);
+      return `<div class="el-card ${tone}">` +
+        `<div class="el-square"><span class="el-num">${esc(e.num || '-')}</span><span class="el-sym">${esc(e.sym || '-')}</span></div>` +
         `<div class="el-name">${esc(e.name || '-')}</div>` +
-        `<div class="el-detail">${hasText(e.detail) ? richText(e.detail) : 'ยังไม่มีรายละเอียดเพิ่มเติม'}</div>` +
+        (hasText(e.cat) ? `<div class="el-cat">${richText(e.cat)}</div>` : '') +
+        (hasText(e.source) ? `<div class="el-source"><b>📍 แหล่งที่มา</b>${richText(e.source)}</div>` : '') +
+        (hasText(e.detail) ? `<div class="el-detail">${richText(e.detail)}</div>` : '') +
         (hasText(e.hazard) ? `<div class="el-haz"><b>⚠️ อันตราย</b>${richText(e.hazard)}</div>` : '') +
         `</div>`;
     }
