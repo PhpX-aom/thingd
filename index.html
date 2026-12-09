@@ -223,9 +223,92 @@
     .not-found-sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
 
     /* ===== FOOTER ===== */
-    .site-footer { padding: 26px 18px 30px; text-align: center; background: #14321a; color: rgba(255,255,255,.7); font-size: 13px; line-height: 1.8; }
-    .site-footer .credit-label { font-size: 12px; letter-spacing: .5px; opacity: .75; }
-    .site-footer .credit-name { font-weight: 800; color: #fff; font-size: 16px; margin: 2px 0; }
+ .site-footer {
+   padding: 28px 18px 32px;
+   text-align: center;
+   background: #14321a;
+   color: rgba(255,255,255,.78);
+   font-size: 13px;
+   line-height: 1.75;
+ }
+ .footer-inner {
+   max-width: 780px;
+   margin: 0 auto;
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: 14px;
+   text-align: left;
+ }
+ .credit-block {
+   background: rgba(255,255,255,.06);
+   border: 1px solid rgba(255,255,255,.12);
+   border-radius: 16px;
+   padding: 16px 18px;
+ }
+ .credit-block--advisor {
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+ }
+ .credit-label {
+   font-size: 12px;
+   font-weight: 700;
+   letter-spacing: .4px;
+   color: #fde68a;
+   margin-bottom: 10px;
+ }
+ .credit-list {
+   list-style: none;
+   margin: 0;
+   padding: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 7px;
+ }
+ .credit-list li {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 12px;
+   font-size: 14px;
+   padding-bottom: 6px;
+   border-bottom: 1px dashed rgba(255,255,255,.12);
+ }
+ .credit-list li:last-child {
+   padding-bottom: 0;
+   border-bottom: none;
+ }
+ .credit-list span {
+   color: rgba(255,255,255,.76);
+ }
+ .credit-list b {
+   color: #fff;
+   font-weight: 800;
+ }
+ .advisor-names {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 8px;
+   font-size: 16px;
+   font-weight: 800;
+   color: #fff;
+ }
+ .advisor-amp {
+   color: #fde68a;
+   font-weight: 700;
+ }
+ .footer-org {
+   margin-top: 18px;
+   font-size: 12.5px;
+   color: rgba(255,255,255,.68);
+ }
+
+ @media (max-width: 640px) {
+   .footer-inner {
+     grid-template-columns: 1fr;
+   }
+ }
 
     /* ===== ปุ่มกลับขึ้นด้านบน ===== */
     .to-top {
@@ -438,9 +521,28 @@
   </main>
 
   <footer class="site-footer">
-    <div class="credit-label">พัฒนาระบบโดย</div>
-    <div class="credit-name">นายพงษ์พร ยิดสั่ว และทีม</div>
-    <div>โครงการวิชาวิทยาศาสตร์พลังสิบ โรงเรียนเทพศิรินทร์ สมุทรปราการ</div>
+    <div class="footer-inner">
+      <div class="credit-block">
+        <div class="credit-label">ทีมผู้จัดทำ · กลุ่ม FourCycle</div>
+        <ul class="credit-list">
+          <li><span>ผู้พัฒนาระบบ</span><b>นาย 1</b></li>
+          <li><span>ผู้รวบรวมข้อมูล</span><b>นาย 2</b></li>
+          <li><span>ผู้รวบรวมข้อมูล</span><b>นาย 3</b></li>
+          <li><span>ผู้รวบรวมข้อมูล</span><b>นาย 4</b></li>
+        </ul>
+      </div>
+
+      <div class="credit-block credit-block--advisor">
+        <div class="credit-label">ครูประจำรายวิชา</div>
+        <div class="advisor-names">
+          <span>นางสาว 1</span>
+          <span class="advisor-amp">&amp;</span>
+          <span>นางสาว 2</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-org">โครงการวิชาวิทยาศาสตร์พลังสิบ โรงเรียนเทพศิรินทร์ สมุทรปราการ</div>
   </footer>
 
   <!-- ปุ่มกลับขึ้นด้านบน -->
