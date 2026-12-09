@@ -163,7 +163,6 @@
     .src-btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
 
     /* ===== CARDS ===== */
-    /* ขนาดการ์ดคงที่ เพิ่มจำนวนคอลัมน์ตามความกว้างหน้าจอ ไม่มีเพดาน */
     .waste-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, var(--card-w));
@@ -178,7 +177,6 @@
       position: relative; background: var(--card); border-radius: var(--radius);
       padding: 14px 18px 16px; box-shadow: var(--shadow-sm); border: 1px solid #edf1f4; border-top: 5px solid var(--c);
       cursor: pointer; display: flex; flex-direction: column; gap: 10px;
-      /* ข้ามการคำนวณ/วาดการ์ดที่อยู่นอกจอ ช่วยให้เลื่อนลื่นขึ้นมากบนมือถือ */
       content-visibility: auto; contain-intrinsic-size: auto 164px;
     }
     .waste-card:active { transform: scale(.985); }
@@ -201,7 +199,6 @@
     .card-foot { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); margin-top: auto; }
     .card-foot .go { color: var(--i); display: inline-flex; align-items: center; gap: 4px; }
 
-    /* เอฟเฟกต์ hover เฉพาะอุปกรณ์ที่มีเมาส์ (มือถือไม่ต้องคำนวณ) */
     @media (hover: hover) and (pointer: fine) {
       .btn { transition: transform .15s, box-shadow .15s; }
       .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
@@ -217,7 +214,6 @@
       .src-tab:hover:not(.active) { color: var(--ink); }
     }
 
-    /* skeleton (ใช้ opacity อย่างเดียว เบากว่าการเลื่อนพื้นหลัง) */
     #loading { display: none; }
     .skeleton { height: 150px; border-radius: var(--radius); background: #e6ecef; animation: pulse 1.2s ease-in-out infinite; }
     @keyframes pulse { 50% { opacity: .5; } }
@@ -324,8 +320,14 @@
       display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
       background: #fff; border: 1px solid #edf1f4; border-top: 5px solid var(--el); border-radius: var(--radius);
       padding: 18px 16px 16px; box-shadow: var(--shadow-sm);
-      content-visibility: auto; contain-intrinsic-size: auto 300px;
+      content-visibility: auto; contain-intrinsic-size: auto 320px;
     }
+    .el-tone-main       { --el: #d9822b; --el-ink: #8a4b08; --el-tint: #fff3e6; }
+    .el-tone-nonmetal   { --el: #4f8a4b; --el-ink: #255622; --el-tint: #ebf7ea; }
+    .el-tone-halogen    { --el: #5b78b8; --el-ink: #2c4375; --el-tint: #ecf1fc; }
+    .el-tone-transition { --el: #c45b5b; --el-ink: #7d2929; --el-tint: #fdecec; }
+    .el-tone-metalloid  { --el: #3d8b85; --el-ink: #1e5752; --el-tint: #e8f7f6; }
+
     .el-square {
       position: relative; width: 104px; height: 104px; margin: 0 auto;
       display: grid; place-items: center;
@@ -334,7 +336,10 @@
     .el-num { position: absolute; top: 6px; left: 9px; font-size: 15px; font-weight: 800; color: var(--el-ink); line-height: 1; }
     .el-sym { font-size: 46px; font-weight: 800; color: var(--el-ink); line-height: 1; }
     .el-name { margin-top: 6px; font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.4; word-break: break-word; }
-    .el-detail { width: 100%; margin-top: 6px; padding: 10px 12px; text-align: left; font-size: 14px; line-height: 1.7; color: var(--ink-2); background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; white-space: pre-line; word-break: break-word; }
+    .el-cat { font-size: 13px; font-weight: 700; color: var(--el-ink); background: var(--el-tint); padding: 3px 10px; border-radius: 999px; }
+    .el-source { width: 100%; margin-top: 4px; padding: 9px 12px; text-align: left; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); background: var(--el-tint); border: 1px solid rgba(0,0,0,.06); border-radius: 12px; white-space: pre-line; word-break: break-word; }
+    .el-source b { display: block; font-weight: 800; color: var(--el-ink); margin-bottom: 2px; }
+    .el-detail { width: 100%; margin-top: 4px; padding: 10px 12px; text-align: left; font-size: 14px; line-height: 1.7; color: var(--ink-2); background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; white-space: pre-line; word-break: break-word; }
     .el-haz { width: 100%; padding: 10px 12px; text-align: left; font-size: 14px; line-height: 1.7; color: var(--hazard-ink); background: var(--hazard-tint); border: 1px solid #ffcdd2; border-radius: 12px; white-space: pre-line; word-break: break-word; }
     .el-haz b { display: block; font-weight: 800; margin-bottom: 2px; }
 
@@ -494,9 +499,9 @@
     const ALLOW_DEMO_FALLBACK = true;
     const CACHE_KEY = 'thingd_data_v2';
     const SIG_KEY = 'thingd_sig_v2';
-    const PAGE_FIRST = 60;      // วาดการ์ดทีละไม่เกินจำนวนนี้ ไม่ว่าข้อมูลจะมีกี่รายการ
-    const PAGE_MORE = 60;       // เลื่อนลงใกล้สุดรายการ จึงวาดเพิ่มทีละชุด
-    const SEARCH_DELAY = 200;   // รอให้หยุดพิมพ์ก่อนค่อยค้นหา (มิลลิวินาที)
+    const PAGE_FIRST = 60;
+    const PAGE_MORE = 60;
+    const SEARCH_DELAY = 200;
     const thaiCollator = new Intl.Collator('th');
 
     let allWasteData = [];
@@ -504,8 +509,8 @@
     let currentSort = 'asc';
     let searchTimer = null;
     let firstPaint = true;
-    let matched = [];          // รายการที่ตรงกับคำค้น/หมวด เรียงตามลำดับที่เลือกแล้ว
-    let shownCount = 0;        // จำนวนที่วาดลงหน้าแล้ว
+    let matched = [];
+    let shownCount = 0;
 
     const $ = id => document.getElementById(id);
     const listEl = $('wasteList');
@@ -554,8 +559,6 @@
       return v !== null && v !== undefined && String(v).trim() !== '' && String(v).trim() !== '-';
     }
 
-    /* ใส่จุลภาคคั่นหลักพันให้ตัวเลขตั้งแต่ 4 หลักขึ้นไปในข้อความ เช่น 1500 → 1,500 และ 254547 → 254,547
-       ไม่แตะตัวเลขที่มีจุลภาคอยู่แล้ว (1,000,000) และเลขทศนิยม (1.2500) */
     function fmtNum(v) {
       if (v === null || v === undefined) return '';
       return String(v).replace(/(^|[^\d.,])(\d{4,})(?!\d|,\d|\.\d)/g,
@@ -563,7 +566,6 @@
     }
     const fmtInt = n => Number(n).toLocaleString('en-US');
 
-    /* สร้าง HTML ของการ์ดครั้งเดียวต่อรายการ แล้วเก็บไว้ใช้ซ้ำทุกครั้งที่ค้นหา/กรอง */
     function cardHTML(item) {
       const s = TYPE_STYLE[item.type];
       return `<div class="waste-card ${item.type}" data-i="${item.i}" tabindex="0" role="button">` +
@@ -580,17 +582,15 @@
       allWasteData.sort((a, b) => thaiCollator.compare(String(a.name), String(b.name)));
       allWasteData.forEach((it, i) => {
         it.i = i;
-        // ค้นหาได้ทั้งแบบเลขเดิม (1500) และแบบมีจุลภาค (1,500)
         const raw = String(it.name) + '\n' + String(it.detail);
         it.s = (raw + '\n' + fmtNum(raw)).toLowerCase();
-        it.html = null;          // สร้าง HTML ของการ์ดตอนที่จะแสดงจริงเท่านั้น
+        it.html = null;
       });
       updateCounts();
       $('loading').style.display = 'none';
       renderCards();
     }
 
-    /* วาดเฉพาะส่วนที่จำเป็น: DOM มีการ์ดไม่เกินที่เลื่อนถึง ทำให้ค้นหา/กรอง/เรียงเร็วเท่าเดิมแม้ข้อมูลเยอะมาก */
     const sentinel = $('sentinel');
     const io = ('IntersectionObserver' in window)
       ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) appendPage(PAGE_MORE); }, { rootMargin: '900px 0px' })
@@ -598,13 +598,13 @@
 
     function watchSentinel() {
       if (!io) return;
-      io.unobserve(sentinel);                          // สั่งสังเกตใหม่ทุกครั้ง ถ้ายังอยู่ในระยะ จะโหลดต่อให้เอง
+      io.unobserve(sentinel);
       if (shownCount < matched.length) io.observe(sentinel);
     }
 
     function appendPage(count) {
       if (shownCount >= matched.length) return;
-      const end = io ? Math.min(matched.length, shownCount + count) : matched.length;   // ไม่มี observer ก็วาดทั้งหมด
+      const end = io ? Math.min(matched.length, shownCount + count) : matched.length;
       let html = '';
       for (let k = shownCount; k < end; k++) {
         const it = matched[k];
@@ -615,7 +615,6 @@
       watchSentinel();
     }
 
-    // ชื่อต้องตรงกับชื่อแท็บใน Google Sheets ทุกตัวอักษร
     const SHEETS = [
       { tab: 'ขยะเปียก',    type: 'wet' },
       { tab: 'ขยะรีไซเคิล', type: 'recycle' },
@@ -623,7 +622,6 @@
       { tab: 'ขยะอันตราย',  type: 'hazard' }
     ];
 
-    // แต่ละแท็บ: A = ชื่อขยะ, B = ระยะเวลาย่อยสลาย, C = คุณลักษณะ
     function parseRows(rows, sheet) {
       const val = (c, n) => (c[n] && c[n].v !== null && c[n].v !== '') ? c[n].v : '-';
       return rows
@@ -641,7 +639,6 @@
     function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h + ':' + s.length; }
 
-    /* โหลดแท็บหนึ่งจาก Google Sheets คืนทั้งหัวคอลัมน์และแถวข้อมูล */
     async function fetchTable(tabName) {
       const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tabName)}`;
       const response = await fetch(url);
@@ -662,10 +659,7 @@
       if (!hasCache) $('loading').style.display = 'block';
 
       try {
-        // โหลดทั้ง 4 แท็บพร้อมกัน
         const tables = await Promise.all(SHEETS.map(fetchTab));
-
-        // ถ้าชื่อแท็บผิด Google อาจส่งแท็บแรกมาแทน จึงตรวจว่ามีข้อมูลซ้ำกันไหม
         const raw = tables.map(rows => JSON.stringify(rows));
         if (new Set(raw).size !== raw.length) throw new Error('ข้อมูลแท็บซ้ำกัน ตรวจสอบชื่อแท็บ');
 
@@ -719,7 +713,6 @@
       if (firstPaint && total > 0) { listEl.classList.add('fade'); firstPaint = false; }
     }
 
-    // คลิก/คีย์บอร์ดบนการ์ด ใช้ตัวฟังเดียวที่กรอบรายการ แทนการผูกทีละใบ
     listEl.addEventListener('click', e => {
       const card = e.target.closest('.waste-card');
       if (card) openModal(allWasteData[+card.dataset.i]);
@@ -760,23 +753,43 @@
     /* ===== แหล่งคำศัพท์: วัสดุ / ธาตุ ===== */
     const SRC_TABS = { mat: 'วัสดุ', el: 'ธาตุ' };
     // คอลัมน์ในชีตจริง:
-    // วัสดุ: A = ชื่อวัสดุ, B = ชื่อเต็ม, C = คุณลักษณะ
-    // ธาตุ : A = ชื่อธาตุ (สัญลักษณ์), B = ลำดับที่, C = ประเภท, D = ชื่อไทย, E = แหล่งที่มา, F = อันตราย
+    //  วัสดุ: A = ชื่อวัสดุ, B = ชื่อเต็ม, C = คุณลักษณะ
+    //  ธาตุ : A = ชื่อธาตุ (สัญลักษณ์), B = ลำดับที่, C = ประเภท, D = ชื่อไทย, E = แหล่งที่มา, F = อันตราย
     const SRC_COLS = {
       mat: {
-        abbr:   [/^ชื่อวัสดุ$|ย่อ|abbr/i, 0],
+        abbr:   [/ชื่อวัสดุ|ย่อ|abbr/i, 0],
         name:   [/ชื่อเต็ม|ชื่อไทย|^(?!.*ชื่อวัสดุ).*ชื่อ/i, 1],
         detail: [/คุณลักษณะ|รายละเอียด|detail/i, 2]
       },
       el: {
-        sym:    [/^ชื่อธาตุ$|ย่อ|สัญ|symbol/i, 0],
+        sym:    [/ชื่อธาตุ|ย่อ|สัญ|symbol/i, 0],
         num:    [/ลำดับ|เลข|atomic|number/i, 1],
         cat:    [/ประเภท|category|group/i, 2],
         name:   [/ชื่อไทย|ชื่อเต็ม|^(?!.*ชื่อธาตุ).*ชื่อ/i, 3],
         source: [/แหล่งที่มา|source|origin/i, 4],
+        detail: [/คุณลักษณะ|รายละเอียด|detail/i, 5],
         hazard: [/อันตราย|hazard/i, 5]
       }
     };
+    const srcCache = {};
+    let srcKind = 'mat';
+
+    function mapCols(cols, spec) {
+      const labels = (cols || []).map(c => ((c && c.label) || '').trim());
+      const out = {};
+      for (const k in spec) {
+        const i = labels.findIndex(l => l && spec[k][0].test(l));
+        out[k] = i >= 0 ? i : spec[k][1];
+      }
+      return out;
+    }
+
+    function cellText(c, n) {
+      const x = c && c[n];
+      if (!x) return '';
+      const v = (x.f !== null && x.f !== undefined) ? x.f : x.v;
+      return (v === null || v === undefined) ? '' : String(v).trim();
+    }
 
     function parseSrc(kind, table) {
       const m = mapCols(table.cols, SRC_COLS[kind]);
@@ -792,7 +805,8 @@
       return out;
     }
 
-    // จับคู่โทนสีตาม "ประเภท" ในชีตธาตุ (ปรับค่าสี hex ให้ตรงกับธีมเว็บได้เลย)
+    const richText = v => esc(fmtNum(v));
+
     function elToneClass(catText = '') {
       const t = catText.trim();
       if (/โลหะหมู่หลัก/i.test(t)) return 'el-tone-main';
@@ -800,7 +814,7 @@
       if (/แฮโลเจน/i.test(t)) return 'el-tone-halogen';
       if (/โลหะแทรนซิชัน/i.test(t)) return 'el-tone-transition';
       if (/กึ่งโลหะ/i.test(t)) return 'el-tone-metalloid';
-      return 'el-tone-default';
+      return '';
     }
 
     function matHTML(m) {
@@ -818,7 +832,6 @@
         `<div class="el-name">${esc(e.name || '-')}</div>` +
         (hasText(e.cat) ? `<div class="el-cat">${richText(e.cat)}</div>` : '') +
         (hasText(e.source) ? `<div class="el-source"><b>📍 แหล่งที่มา</b>${richText(e.source)}</div>` : '') +
-        (hasText(e.detail) ? `<div class="el-detail">${richText(e.detail)}</div>` : '') +
         (hasText(e.hazard) ? `<div class="el-haz"><b>⚠️ อันตราย</b>${richText(e.hazard)}</div>` : '') +
         `</div>`;
     }
@@ -876,7 +889,6 @@
       closeSrcDirect();
     });
 
-    // หน่วงการค้นหาเล็กน้อย ไม่วาดใหม่ทุกตัวอักษรที่พิมพ์ (ลดอาการหน่วงบนมือถือ)
     function onSearchInput() {
       $('searchWrap').classList.toggle('has-text', searchInput.value !== '');
       clearTimeout(searchTimer);
@@ -908,7 +920,6 @@
       renderCards();
     }
 
-    // ปุ่มกลับขึ้นด้านบน: โผล่เมื่อเลื่อนลงเกิน 80% ของหน้าจอ
     const toTopBtn = $('toTop');
     let topTicking = false;
     window.addEventListener('scroll', () => {
