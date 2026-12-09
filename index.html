@@ -31,13 +31,9 @@
       --shadow-sm: 0 1px 2px rgba(15,23,42,.05), 0 2px 8px rgba(15,23,42,.05);
       --shadow-md: 0 8px 24px rgba(15,23,42,.10);
 
-      /* ขนาดการ์ดคงที่ + ระยะขอบหน้าจอ (ไม่จำกัดความกว้างหน้าเว็บ) */
       --card-w: 274px;
       --gap: 16px;
       --pad: clamp(16px, 3vw, 40px);
-
-      /* ความกว้างเนื้อหา = พอดีกับจำนวนการ์ดเต็มแถว (n×การ์ด + (n-1)×ช่องไฟ) แล้วจัดกึ่งกลางจอ
-         ทำให้ช่องไฟซ้าย-ขวาเท่ากับบน-ล่าง และระยะขอบซ้าย-ขวาเท่ากัน */
       --wrap-w: calc(100% - 2 * var(--pad));
     }
     @supports (width: round(down, 10px, 3px)) {
@@ -52,9 +48,8 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    html { -webkit-text-size-adjust: 100%; overflow-y: scroll; }
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 99999; justify-content: center; align-items: center; padding: 16px; }
-    html, body { margin: 0; padding: 0; width: 100%; background: var(--bg); color: var(--ink); }
+    html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: clip; background: var(--bg); color: var(--ink); }
     body { min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
 
     /* ===== HERO ===== */
@@ -257,7 +252,7 @@
     }
 
     /* ===== MODAL ===== */
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.6); z-index: 99999; justify-content: center; align-items: center; padding: 16px; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 99999; justify-content: center; align-items: center; padding: 16px; }
     .modal-overlay.show { display: flex; animation: fadeIn .15s ease; }
     .modal-card {
       --fill: #94a3b8; --accent: #334155; --tint: #f1f5f9; --onfill: #fff;
@@ -349,9 +344,11 @@
       .hero { padding: 20px 0 66px; }
       .waste-grid { grid-template-columns: 1fr; }
       .search-box { font-size: 16px; padding: 15px 46px 15px 48px; }
+      .src-card { max-width: 100%; overflow-x: hidden; }
       .src-head { padding: 20px 16px 14px; }
-      .src-body { padding: 6px 16px 18px; }
-      .src-grid { grid-template-columns: 1fr; }
+      .src-body { padding: 6px 16px 18px; overflow-x: hidden; }
+      .src-grid { grid-template-columns: minmax(0, 1fr); width: 100%; }
+      .el-card, .mat-card { width: 100%; min-width: 0; max-width: 100%; }
       .src-tab { padding: 8px 22px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -753,9 +750,6 @@
 
     /* ===== แหล่งคำศัพท์: วัสดุ / ธาตุ ===== */
     const SRC_TABS = { mat: 'วัสดุ', el: 'ธาตุ' };
-    // คอลัมน์ในชีตจริง:
-    //  วัสดุ: A = ชื่อวัสดุ, B = ชื่อเต็ม, C = คุณลักษณะ
-    //  ธาตุ : A = ชื่อธาตุ (สัญลักษณ์), B = ลำดับที่, C = ประเภท, D = ชื่อไทย, E = แหล่งที่มา, F = อันตราย
     const SRC_COLS = {
       mat: {
         abbr:   [/ชื่อวัสดุ|ย่อ|abbr/i, 0],
