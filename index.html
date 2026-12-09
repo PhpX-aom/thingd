@@ -146,10 +146,21 @@
     .list-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 8px 2px 16px; }
     .result-count { font-size: 15px; color: var(--muted); margin: 0; }
     .result-count b { color: var(--brand); font-size: 18px; font-weight: 800; }
+    .toolbar-right { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 
     .sort-group { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: #e8edf0; }
     .sort-btn { border: none; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; padding: 7px 18px; border-radius: 9px; cursor: pointer; }
     .sort-btn.active { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm); }
+
+    /* ปุ่มแหล่งคำศัพท์ */
+    .src-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: none; border-radius: 12px; background: var(--brand); color: #fff;
+      font-size: 14px; font-weight: 700; padding: 11px 16px; cursor: pointer;
+      box-shadow: var(--shadow-sm); white-space: nowrap;
+    }
+    .src-btn:active { transform: scale(.97); }
+    .src-btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
 
     /* ===== CARDS ===== */
     /* ขนาดการ์ดคงที่ เพิ่มจำนวนคอลัมน์ตามความกว้างหน้าจอ ไม่มีเพดาน */
@@ -196,11 +207,14 @@
       .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
       .clear-btn:hover { background: #e2e8f0; }
       .sort-btn:hover:not(.active) { color: var(--ink); }
+      .src-btn { transition: transform .15s, box-shadow .15s, background .15s; }
+      .src-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); background: var(--brand-2); }
       .waste-card { transition: transform .2s, box-shadow .2s, border-color .2s; }
       .waste-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--c); }
       .card-foot .go { transition: gap .2s; }
       .waste-card:hover .card-foot .go { gap: 8px; }
       .modal-close-full:hover { background: #e2e8f0; }
+      .src-tab:hover:not(.active) { color: var(--ink); }
     }
 
     /* skeleton (ใช้ opacity อย่างเดียว เบากว่าการเลื่อนพื้นหลัง) */
@@ -275,11 +289,64 @@
 
     .modal-close-full { width: 100%; margin-top: 4px; padding: 13px; border: none; border-radius: 14px; background: #eef2f5; color: var(--ink-2); font-size: 16px; font-weight: 700; cursor: pointer; }
 
+    /* ===== หน้าต่างแหล่งคำศัพท์ ===== */
+    .src-card {
+      background: #fff; width: 100%; max-width: 980px; max-height: 90vh;
+      display: flex; flex-direction: column; position: relative;
+      border-radius: 26px; box-shadow: 0 30px 60px rgba(0,0,0,.3);
+      animation: slideUp .25s cubic-bezier(.22,1,.36,1);
+    }
+    .src-head { flex: 0 0 auto; padding: 24px 24px 16px; background: linear-gradient(180deg, #e8f5e9, #fff); border-radius: 26px 26px 0 0; }
+    .src-title { margin: 0 44px 12px 0; font-size: 24px; font-weight: 800; color: var(--brand); line-height: 1.3; }
+    .src-tabs { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: #e8edf0; }
+    .src-tab { border: none; background: transparent; color: var(--muted); font-size: 15px; font-weight: 700; padding: 8px 26px; border-radius: 9px; cursor: pointer; }
+    .src-tab.active { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm); }
+    .src-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 8px 24px 24px; }
+    .src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .src-msg { text-align: center; padding: 48px 12px; color: var(--muted); font-size: 16px; font-weight: 600; }
+    .src-msg button { margin-top: 12px; border: none; border-radius: 12px; background: var(--brand); color: #fff; font-size: 15px; font-weight: 700; padding: 10px 20px; cursor: pointer; }
+
+    /* บล็อกวัสดุ */
+    .mat-card {
+      --mat: #00897b; --mat-ink: #00695c; --mat-tint: #e0f2f1;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+      background: #fff; border: 1px solid #edf1f4; border-top: 5px solid var(--mat); border-radius: var(--radius);
+      padding: 20px 16px 16px; box-shadow: var(--shadow-sm);
+      content-visibility: auto; contain-intrinsic-size: auto 220px;
+    }
+    .mat-abbr { font-size: 38px; font-weight: 800; line-height: 1.1; color: var(--mat-ink); word-break: break-word; }
+    .mat-name { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.4; word-break: break-word; }
+    .mat-detail { width: 100%; margin-top: 8px; padding: 10px 12px; text-align: left; font-size: 14px; line-height: 1.7; color: var(--ink-2); background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; white-space: pre-line; word-break: break-word; }
+
+    /* บล็อกธาตุ */
+    .el-card {
+      --el: #5e35b1; --el-ink: #4527a0; --el-tint: #ede7f6;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+      background: #fff; border: 1px solid #edf1f4; border-top: 5px solid var(--el); border-radius: var(--radius);
+      padding: 18px 16px 16px; box-shadow: var(--shadow-sm);
+      content-visibility: auto; contain-intrinsic-size: auto 300px;
+    }
+    .el-square {
+      position: relative; width: 104px; height: 104px; margin: 0 auto;
+      display: grid; place-items: center;
+      background: var(--el-tint); border: 3px solid var(--el); border-radius: 14px;
+    }
+    .el-num { position: absolute; top: 6px; left: 9px; font-size: 15px; font-weight: 800; color: var(--el-ink); line-height: 1; }
+    .el-sym { font-size: 46px; font-weight: 800; color: var(--el-ink); line-height: 1; }
+    .el-name { margin-top: 6px; font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.4; word-break: break-word; }
+    .el-detail { width: 100%; margin-top: 6px; padding: 10px 12px; text-align: left; font-size: 14px; line-height: 1.7; color: var(--ink-2); background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; white-space: pre-line; word-break: break-word; }
+    .el-haz { width: 100%; padding: 10px 12px; text-align: left; font-size: 14px; line-height: 1.7; color: var(--hazard-ink); background: var(--hazard-tint); border: 1px solid #ffcdd2; border-radius: 12px; white-space: pre-line; word-break: break-word; }
+    .el-haz b { display: block; font-weight: 800; margin-bottom: 2px; }
+
     @media (max-width: 560px) {
       :root { --wrap-w: calc(100% - 2 * var(--pad)); --gap: 12px; }
       .hero { padding: 20px 0 66px; }
       .waste-grid { grid-template-columns: 1fr; }
       .search-box { font-size: 16px; padding: 15px 46px 15px 48px; }
+      .src-head { padding: 20px 16px 14px; }
+      .src-body { padding: 6px 16px 18px; }
+      .src-grid { grid-template-columns: 1fr; }
+      .src-tab { padding: 8px 22px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -343,9 +410,15 @@
 
     <div class="list-toolbar">
       <div class="result-count" id="resultCount"></div>
-      <div class="sort-group" role="group" aria-label="เรียงลำดับ">
-        <button class="sort-btn active" id="sortAsc" onclick="setSort('asc')" aria-pressed="true">ก → ฮ</button>
-        <button class="sort-btn" id="sortDesc" onclick="setSort('desc')" aria-pressed="false">ฮ → ก</button>
+      <div class="toolbar-right">
+        <button class="src-btn" id="srcBtn" type="button" onclick="openSrc()" aria-haspopup="dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><path d="M9 8h6"/></svg>
+          แหล่งคำศัพท์
+        </button>
+        <div class="sort-group" role="group" aria-label="เรียงลำดับ">
+          <button class="sort-btn active" id="sortAsc" onclick="setSort('asc')" aria-pressed="true">ก → ฮ</button>
+          <button class="sort-btn" id="sortDesc" onclick="setSort('desc')" aria-pressed="false">ฮ → ก</button>
+        </div>
       </div>
     </div>
 
@@ -375,6 +448,7 @@
     </svg>
   </button>
 
+  <!-- หน้าต่างรายละเอียดขยะ -->
   <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
     <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="mTitle">
       <button class="close-btn" onclick="closeModalDirect()" aria-label="ปิด">✕</button>
@@ -395,6 +469,21 @@
         </div>
         <button class="modal-close-full" onclick="closeModalDirect()">ปิด</button>
       </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างแหล่งคำศัพท์ (วัสดุ / ธาตุ) -->
+  <div class="modal-overlay" id="srcOverlay" onclick="closeSrc(event)">
+    <div class="src-card" role="dialog" aria-modal="true" aria-labelledby="srcTitle">
+      <button class="close-btn" onclick="closeSrcDirect()" aria-label="ปิด">✕</button>
+      <div class="src-head">
+        <h2 class="src-title" id="srcTitle">แหล่งคำศัพท์</h2>
+        <div class="src-tabs" role="tablist" aria-label="ชนิดคำศัพท์">
+          <button class="src-tab active" id="tabMat" role="tab" aria-selected="true" onclick="setSrcKind('mat')">วัสดุ</button>
+          <button class="src-tab" id="tabEl" role="tab" aria-selected="false" onclick="setSrcKind('el')">ธาตุ</button>
+        </div>
+      </div>
+      <div class="src-body" id="srcBody"></div>
     </div>
   </div>
 
@@ -552,15 +641,17 @@
     function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h + ':' + s.length; }
 
-    async function fetchTab(sheet) {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(sheet.tab)}`;
+    /* โหลดแท็บหนึ่งจาก Google Sheets คืนทั้งหัวคอลัมน์และแถวข้อมูล */
+    async function fetchTable(tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tabName)}`;
       const response = await fetch(url);
-      if (!response.ok) throw new Error('โหลดแท็บ ' + sheet.tab + ' ไม่ได้');
+      if (!response.ok) throw new Error('โหลดแท็บ ' + tabName + ' ไม่ได้');
       const text = await response.text();
       const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-      if (json.status === 'error') throw new Error('แท็บ ' + sheet.tab + ' มีข้อผิดพลาด');
-      return json.table.rows;
+      if (json.status === 'error') throw new Error('แท็บ ' + tabName + ' มีข้อผิดพลาด');
+      return json.table;
     }
+    const fetchTab = sheet => fetchTable(sheet.tab).then(t => t.rows);
 
     async function fetchSheetData() {
       const cachedRaw = lsGet(CACHE_KEY);
@@ -665,7 +756,131 @@
       $('modalOverlay').classList.remove('show');
       document.body.style.overflow = '';
     }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+    /* ===== แหล่งคำศัพท์: วัสดุ / ธาตุ ===== */
+    const SRC_TABS = { mat: 'วัสดุ', el: 'ธาตุ' };
+    // คอลัมน์ในชีต (ระบบจับคู่จากหัวคอลัมน์แถวแรกก่อน ถ้าไม่พบจะใช้ลำดับ A, B, C... ตามค่าเริ่มต้นด้านล่าง)
+    //  วัสดุ: A = ชื่อย่อ, B = ชื่อภาษาไทย, C = รายละเอียด
+    //  ธาตุ : A = เลขอะตอม, B = ชื่อย่อธาตุ (สัญลักษณ์), C = ชื่อธาตุเต็ม, D = รายละเอียด, E = อันตราย
+    const SRC_COLS = {
+      mat: {
+        abbr:   [/ย่อ|abbr/i, 0],
+        name:   [/^(?!.*ย่อ).*(ชื่อ|ไทย)/, 1],
+        detail: [/รายละเอียด|คุณลักษณะ|detail/i, 2]
+      },
+      el: {
+        num:    [/เลข|atomic|number/i, 0],
+        sym:    [/ย่อ|สัญ|symbol/i, 1],
+        name:   [/^(?!.*ย่อ).*ชื่อ/, 2],
+        detail: [/รายละเอียด|คุณลักษณะ|detail/i, 3],
+        hazard: [/อันตราย|hazard/i, 4]
+      }
+    };
+    const srcCache = {};       // เก็บข้อมูลที่โหลดแล้วไว้ในหน่วยความจำ เปิดซ้ำไม่ต้องโหลดใหม่
+    let srcKind = 'mat';
+
+    function mapCols(cols, spec) {
+      const labels = (cols || []).map(c => ((c && c.label) || '').trim());
+      const out = {};
+      for (const k in spec) {
+        const i = labels.findIndex(l => l && spec[k][0].test(l));
+        out[k] = i >= 0 ? i : spec[k][1];
+      }
+      return out;
+    }
+
+    function cellText(c, n) {
+      const x = c && c[n];
+      if (!x) return '';
+      const v = (x.f !== null && x.f !== undefined) ? x.f : x.v;
+      return (v === null || v === undefined) ? '' : String(v).trim();
+    }
+
+    function parseSrc(kind, table) {
+      const m = mapCols(table.cols, SRC_COLS[kind]);
+      const out = [];
+      (table.rows || []).forEach(row => {
+        const c = row.c;
+        if (!c) return;
+        const o = {};
+        for (const k in m) o[k] = cellText(c, m[k]);
+        if (kind === 'mat' ? !o.abbr && !o.name : !o.sym && !o.name) return;
+        out.push(o);
+      });
+      return out;
+    }
+
+    const richText = v => esc(fmtNum(v));
+
+    function matHTML(m) {
+      return `<div class="mat-card">` +
+        `<div class="mat-abbr">${esc(m.abbr || '-')}</div>` +
+        `<div class="mat-name">${esc(m.name || '-')}</div>` +
+        `<div class="mat-detail">${hasText(m.detail) ? richText(m.detail) : 'ยังไม่มีรายละเอียดเพิ่มเติม'}</div>` +
+        `</div>`;
+    }
+
+    function elHTML(e) {
+      return `<div class="el-card">` +
+        `<div class="el-square"><span class="el-num">${esc(e.num)}</span><span class="el-sym">${esc(e.sym || '-')}</span></div>` +
+        `<div class="el-name">${esc(e.name || '-')}</div>` +
+        `<div class="el-detail">${hasText(e.detail) ? richText(e.detail) : 'ยังไม่มีรายละเอียดเพิ่มเติม'}</div>` +
+        (hasText(e.hazard) ? `<div class="el-haz"><b>⚠️ อันตราย</b>${richText(e.hazard)}</div>` : '') +
+        `</div>`;
+    }
+
+    function renderSrc() {
+      const body = $('srcBody');
+      const data = srcCache[srcKind];
+      if (!data || data.length === 0) {
+        body.innerHTML = '<div class="src-msg">ยังไม่มีข้อมูลในแท็บนี้</div>';
+        return;
+      }
+      body.innerHTML = '<div class="src-grid">' + data.map(srcKind === 'mat' ? matHTML : elHTML).join('') + '</div>';
+      body.scrollTop = 0;
+    }
+
+    async function loadSrc(kind) {
+      const body = $('srcBody');
+      if (srcCache[kind]) { renderSrc(); return; }
+      body.innerHTML = '<div class="src-msg">กำลังโหลดข้อมูล...</div>';
+      try {
+        srcCache[kind] = parseSrc(kind, await fetchTable(SRC_TABS[kind]));
+        if (srcKind === kind) renderSrc();
+      } catch (err) {
+        console.warn(err);
+        if (srcKind === kind) {
+          body.innerHTML = `<div class="src-msg">ไม่สามารถโหลดข้อมูลได้ ตรวจสอบชื่อแท็บ “${esc(SRC_TABS[kind])}” และการแชร์ไฟล์<br><button type="button" onclick="loadSrc('${kind}')">ลองใหม่</button></div>`;
+        }
+      }
+    }
+
+    function setSrcKind(kind) {
+      srcKind = kind;
+      const mat = kind === 'mat';
+      $('tabMat').classList.toggle('active', mat);
+      $('tabEl').classList.toggle('active', !mat);
+      $('tabMat').setAttribute('aria-selected', mat);
+      $('tabEl').setAttribute('aria-selected', !mat);
+      loadSrc(kind);
+    }
+
+    function openSrc() {
+      $('srcOverlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+      setSrcKind(srcKind);
+    }
+    function closeSrc(event) { if (event.target.id === 'srcOverlay') closeSrcDirect(); }
+    function closeSrcDirect() {
+      $('srcOverlay').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      closeModalDirect();
+      closeSrcDirect();
+    });
 
     // หน่วงการค้นหาเล็กน้อย ไม่วาดใหม่ทุกตัวอักษรที่พิมพ์ (ลดอาการหน่วงบนมือถือ)
     function onSearchInput() {
