@@ -416,11 +416,16 @@
       padding: 18px 16px 16px; box-shadow: var(--shadow-sm);
       content-visibility: auto; contain-intrinsic-size: auto 320px;
     }
-    .el-tone-main       { --el: #d9822b; --el-ink: #8a4b08; --el-tint: #fff3e6; }
-    .el-tone-nonmetal   { --el: #4f8a4b; --el-ink: #255622; --el-tint: #ebf7ea; }
-    .el-tone-halogen    { --el: #5b78b8; --el-ink: #2c4375; --el-tint: #ecf1fc; }
-    .el-tone-transition { --el: #c45b5b; --el-ink: #7d2929; --el-tint: #fdecec; }
-    .el-tone-metalloid  { --el: #3d8b85; --el-ink: #1e5752; --el-tint: #e8f7f6; }
+    /* สีตามประเภทธาตุ (--el = สีหลัก, --el-ink = สีตัวอักษร, --el-tint = สีพื้นอ่อน) */
+    .el-tone-alkali     { --el: #6E471B; --el-ink: #6E471B; --el-tint: #EEE9E4; } /* โลหะแอลคาไล */
+    .el-tone-alkaline   { --el: #7D6A23; --el-ink: #7D6A23; --el-tint: #EFEDE5; } /* โลหะแอลคาไลน์เอิร์ท */
+    .el-tone-lanthanide { --el: #4B3726; --el-ink: #4B3726; --el-tint: #E9E7E5; } /* แลนทาไนด์ */
+    .el-tone-actinide   { --el: #6C2E52; --el-ink: #6C2E52; --el-tint: #EDE6EA; } /* แอกทิไนด์ */
+    .el-tone-transition { --el: #7C1B21; --el-ink: #7C1B21; --el-tint: #EFE4E4; } /* โลหะทรานซิชัน */
+    .el-tone-post       { --el: #143F6B; --el-ink: #143F6B; --el-tint: #E3E8ED; } /* โลหะหลังทรานซิชัน */
+    .el-tone-metalloid  { --el: #125447; --el-ink: #125447; --el-tint: #E3EAE9; } /* กึ่งโลหะ */
+    .el-tone-nonmetal   { --el: #3E5D22; --el-ink: #3E5D22; --el-tint: #E8ECE4; } /* อโลหะ */
+    .el-tone-halogen    { --el: #3B235A; --el-ink: #3B235A; --el-tint: #E7E5EB; } /* ฮาโลเจน */
 
     .el-square {
       position: relative; width: 104px; height: 104px; margin: 0 auto;
@@ -924,13 +929,18 @@
 
     const richText = v => esc(fmtNum(v));
 
+    // จับคู่ "ประเภทธาตุ" จากชีต -> คลาสสี (เช็กลำดับสำคัญ: เฉพาะเจาะจงก่อน ทั่วไปทีหลัง)
     function elToneClass(catText = '') {
       const t = catText.trim();
-      if (/โลหะหมู่หลัก/i.test(t)) return 'el-tone-main';
-      if (/อโลหะทั่วไป/i.test(t)) return 'el-tone-nonmetal';
-      if (/แฮโลเจน/i.test(t)) return 'el-tone-halogen';
-      if (/โลหะแทรนซิชัน/i.test(t)) return 'el-tone-transition';
-      if (/กึ่งโลหะ/i.test(t)) return 'el-tone-metalloid';
+      if (/(แอล|อัล|แอ็ล)คาไลน์|alkaline/i.test(t)) return 'el-tone-alkaline';      // แอลคาไลน์เอิร์ท (ต้องเช็กก่อนแอลคาไล)
+      if (/(แอล|อัล|แอ็ล)คาไล|alkali/i.test(t)) return 'el-tone-alkali';            // โลหะแอลคาไล
+      if (/แลนทาไนด์|แลนทาไนด|lanthan/i.test(t)) return 'el-tone-lanthanide';       // แลนทาไนด์
+      if (/แอกทิไนด์|แอคทิไนด์|แอกทิไนด|actin/i.test(t)) return 'el-tone-actinide'; // แอกทิไนด์
+      if (/หลัง.*(ทราน|แทรน)|post.?transition/i.test(t)) return 'el-tone-post';     // โลหะหลังทรานซิชัน (ต้องเช็กก่อนทรานซิชัน)
+      if (/(ทราน|แทรน)(ซิ|สิ)ชัน|transition/i.test(t)) return 'el-tone-transition'; // โลหะทรานซิชัน
+      if (/กึ่งโลหะ|metalloid/i.test(t)) return 'el-tone-metalloid';                // กึ่งโลหะ
+      if (/(แฮ|ฮา)โลเจน|halogen/i.test(t)) return 'el-tone-halogen';                // ฮาโลเจน
+      if (/อโลหะ|nonmetal/i.test(t)) return 'el-tone-nonmetal';                     // อโลหะ
       return '';
     }
 
