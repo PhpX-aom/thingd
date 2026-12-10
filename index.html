@@ -392,7 +392,8 @@
     .src-tab { border: none; background: transparent; color: var(--muted); font-size: 15px; font-weight: 700; padding: 8px 26px; border-radius: 9px; cursor: pointer; }
     .src-tab.active { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm); }
     .src-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 8px 24px 24px; }
-    .src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .src-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 760px) { .src-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .src-msg { text-align: center; padding: 48px 12px; color: var(--muted); font-size: 16px; font-weight: 600; }
     .src-msg button { margin-top: 12px; border: none; border-radius: 12px; background: var(--brand); color: #fff; font-size: 15px; font-weight: 700; padding: 10px 20px; cursor: pointer; }
 
